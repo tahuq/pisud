@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>vogeq</title>
+</head>
+<body>
+<h1>vogeq</h1>
+<p>This repository holds vogeq, a dependency-free Python helper that makes slow map on log files predictable.</p>
+<p>vogeq: compact log utility for slow map (python)</p>
+<h2>Links</h2>
+<ul>
+<li><a href="https://github.com/tahuq/pisud/releases">Releases</a> and <a href="https://github.com/tahuq/pisud/wiki">wiki</a></li>
+</ul>
+<h2>Install</h2>
+<pre><code class="language-sh">pip install git+https://github.com/tahuq/pisud</code></pre>
+<p>No runtime dependencies. Tested with Python 3.10+.</p>
+<h2>Usage</h2>
+<pre><code class="language-sh">python -m vogeq input.log</code></pre>
+<p>Or from code:</p>
+<pre><code class="language-python">from main import run
+
+status = run(["--report", "data.log"])
+print(status)</code></pre>
+<p>Exit status is 0 when every line passes, 1 when something needs attention, 2 on bad input.</p>
+<h2>Options</h2>
+<table>
+<thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--stdin</code></td><td>read from standard input instead of a file</td></tr>
+<tr><td><code>--strict</code></td><td>fail on the first problem instead of collecting all of them</td></tr>
+<tr><td><code>--fix</code></td><td>write a corrected copy next to the input</td></tr>
+<tr><td><code>--quiet</code></td><td>print nothing, only set the exit code</td></tr>
+</tbody>
+</table>
+<h2>Why</h2>
+<p>Most projects meet this problem only at the edges, which is why it is easy to get wrong: ANSI colour codes end up in files when a TTY is detected wrongly, and trace IDs may be hex, UUIDs or base64 depending on the tracer.</p>
+<h2>Edge cases it handles</h2>
+<ul>
+<li>Time zones are often implied rather than written.</li>
+<li>Log rotation can split one event across two files.</li>
+<li>Multi-line stack traces break line-oriented tools.</li>
+</ul>
+<h2>FAQ</h2>
+<p><strong>Does it change my log files?</strong> Only with <code>--fix</code>, and then it writes a new file; the input is never modified in place.</p>
+<p><strong>Why not use a bigger library?</strong> Use one if you already depend on it. This is for scripts and CI jobs where a single file is easier to audit.</p>
+<p><strong>Can it run in CI?</strong> Yes. The exit codes are the contract; <code>--report json</code> gives machine-readable details.</p>
+<p><strong>Is the output stable?</strong> Yes. Findings are sorted, so two runs over the same input produce identical output.</p>
+<h2>Contributing</h2>
+<p>Small pull requests with a test case are welcome.</p>
+<h2>Background</h2>
+<p>ANSI colour codes end up in files when a TTY is detected wrongly. Trace IDs may be hex, UUIDs or base64 depending on the tracer. Time zones are often implied rather than written. Log rotation can split one event across two files. Multi-line stack traces break line-oriented tools. Timestamps come in several formats in the same file once services are mixed.</p>
+<h2>Example report</h2>
+<pre><code>vogeq: line 1: ok - ANSI colour codes end up in files when a TTY is detected wro
+vogeq: line 2: warn - trace IDs may be hex, UUIDs or base64 depending on the trace
+vogeq: line 3: ok - time zones are often implied rather than written
+vogeq: line 4: warn - log rotation can split one event across two files</code></pre>
+<h2>Testing</h2>
+<p>The test suite feeds each edge case above through the main.py entry point and compares the report byte for byte with a stored expectation. Add a fixture and an expected report for every bug you fix.</p>
+<h2>Design choices</h2>
+<p>Defaults are strict; flags relax them. There is no configuration file, only flags. The parser never guesses silently; it reports ambiguity.</p>
+<h2>Changelog</h2>
+<ul>
+<li>0.1.0: first release.</li>
+</ul>
+</body>
+</html>
